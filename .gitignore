@@ -1,0 +1,25 @@
+# Environment secrets
+.env
+**/.env
+.env.*
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Python
+venv/
+**/venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Node
+node_modules/
+**/node_modules/
+
+# Build files
+dist/
+build/
+
+backend/enlango.db

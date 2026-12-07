@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enlango – English for Telugu speakers</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗣️</text></svg>">
+<style>
+:root{--bg:#F3F6F4;--card:#fff;--ink:#14212B;--mut:#5B6B73;--teal:#0F5C5C;--teal2:#0A4545;--gold:#F2A900;--line:#D9E2DE;--ok:#1B7F4B;--bad:#B3261E;--r:14px}
+@media(prefers-color-scheme:dark){:root{--bg:#0E1719;--card:#162226;--ink:#EAF1EE;--mut:#9DB0AA;--teal:#3FB8B0;--teal2:#6FD2CB;--line:#2A3B3F;--ok:#4CC38A;--bad:#FF8A80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Telugu","Segoe UI",system-ui,sans-serif}
+h1,h2,h3{font-family:Georgia,"Noto Serif Telugu",serif;line-height:1.2;margin:.2em 0 .4em}h1{font-size:2.4rem}h2{font-size:1.5rem}h3{font-size:1.15rem}
+.wrap{max-width:980px;margin:0 auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:12px 0}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer}
+@media(prefers-color-scheme:dark){.btn{color:#06201f}}
+.btn:hover{background:var(--teal2)}.btn.gold{background:var(--gold);color:#241a00}.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:var(--card);color:var(--ink)}
+nav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}nav .wrap{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 16px}
+nav a{padding:7px 11px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}nav a.on{background:var(--teal);color:#fff}nav b{margin-right:auto;font-family:Georgia,serif;font-size:1.25rem;color:var(--teal)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.stat{font-size:2rem;font-weight:700;font-family:Georgia,serif}.mut{color:var(--mut)}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--teal)}.opt.sel{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,transparent)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.chip{display:inline-block;padding:6px 12px;margin:4px;border:1.5px solid var(--line);border-radius:20px;cursor:pointer;background:var(--card);color:var(--ink);font:inherit}
+.hero{display:grid;gap:24px;grid-template-columns:1.2fr 1fr;align-items:center;padding:40px 0}@media(max-width:760px){.hero{grid-template-columns:1fr}h1{font-size:1.9rem}}
+.say{font-size:1.5rem;font-family:Georgia,serif}.te{color:var(--teal);font-weight:600}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.msg{padding:10px 14px;border-radius:14px;margin:8px 0;max-width:85%}.msg.me{background:var(--teal);color:#fff;margin-left:auto}.msg.ai{background:var(--card);border:1px solid var(--line)}@media(prefers-color-scheme:dark){.msg.me{color:#06201f}}
+.w-ok{color:var(--ok);font-weight:700}.w-no{color:var(--bad);font-weight:700;text-decoration:underline}.lock{opacity:.55}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:9}
+video,iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+</style>
+</head>
+<body>
+<nav id="nav" hidden><div class="wrap"><b>Enlango</b>
+<a href="#/dashboard">Home</a><a href="#/learn">Lessons</a><a href="#/practice">Practice</a><a href="#/speak">Speak</a><a href="#/test">Daily test</a><a href="#/profile">Profile</a><a href="#" id="out">Logout</a></div></nav>
+<main class="wrap" id="app"></main>
+<script>
+const $=s=>document.querySelector(s), app=$('#app'); let CFG={}, ctxDay=null;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),2600)};
+async function api(p,o={}){const h={};if(localStorage.t)h.Authorization='Bearer '+localStorage.t;let b=o.body;
+ if(b&&!(b instanceof FormData)){h['Content-Type']='application/json';b=JSON.stringify(b)}
+ const r=await fetch('/api'+p,{method:o.method||(b?'POST':'GET'),headers:h,body:b});
+ if(r.status==401){localStorage.removeItem('t');location.hash='#/auth';throw new Error('Please login')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail=='string'?j.detail:'Something went wrong');return j}
+const loading=()=>app.innerHTML='<p class="mut">Loading…</p>';
+const fail=e=>{app.innerHTML=`<div class="card"><h3>Could not load</h3><p>${esc(e.message)}</p><a class="btn" href="#/dashboard">Go home</a></div>`};
+
+/* ---------- voice ---------- */
+async function speak(text,lang='en'){
+ if(CFG.tts){try{const r=await api('/ai/tts',{body:{text,lang}});new Audio('data:audio/wav;base64,'+r.audio_b64).play();return}catch{}}
+ if(!window.speechSynthesis)return toast('Voice not supported in this browser');
+ const u=new SpeechSynthesisUtterance(text);u.lang=lang=='te'?'te-IN':'en-IN';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}
+const ear=(t,l='en')=>`<button class="btn ghost" data-say="${esc(t)}" data-l="${l}" aria-label="Listen">🔊 Listen</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say,b.dataset.l)});
+function mic(el,cb){el.innerHTML='<button class="btn gold" id="mic">🎤 Start recording</button> <span class="mut" id="ms"></span>';
+ let mr,ch=[],sr,txt='',on=false;const b=el.querySelector('#mic');
+ b.onclick=async()=>{if(!on){try{const st=await navigator.mediaDevices.getUserMedia({audio:true});ch=[];txt='';mr=new MediaRecorder(st);
+  mr.ondataavailable=e=>ch.push(e.data);mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());setTimeout(()=>cb(new Blob(ch,{type:mr.mimeType}),txt),700)};mr.start();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){sr=new SR();sr.lang='en-IN';sr.continuous=true;sr.onresult=e=>{txt=[...e.results].map(r=>r[0].transcript).join(' ')};try{sr.start()}catch{}}
+  on=true;b.textContent='⏹ Stop';el.querySelector('#ms').textContent='Listening…'}catch{toast('Allow microphone access to speak')}}
+  else{on=false;b.textContent='🎤 Start recording';el.querySelector('#ms').textContent='Checking…';mr.stop();try{sr&&sr.stop()}catch{}}}}
+async function evalSpeech(target,blob,txt){const f=new FormData();f.append('target_text',target);f.append('client_transcript',txt||'');f.append('audio',blob,'speech.webm');return api('/speaking/evaluate',{body:f})}
+const wordsHtml=r=>`<p class="say">${r.words.map(w=>`<span class="${w.ok?'w-ok':'w-no'}">${esc(w.word)}</span>`).join(' ')}</p><p><b>Score ${r.score}/100</b> · you said: <i>${esc(r.transcript||'(nothing heard)')}</i></p><p>${esc(r.feedback_en)}<br><span class="te">${esc(r.feedback_te)}</span></p>`;
+
+/* ---------- screens ---------- */
+const R={};
+R.landing=()=>{app.innerHTML=`<section class="hero"><div><h1>ఇంగ్లీష్ నేర్చుకోండి — మొదటి అక్షరం నుండే.</h1>
+<p style="font-size:1.15rem">Learn English from zero with Telugu explanations. Four short lessons a day. Speak with an AI teacher. Unlock the next day only when you are ready.</p>
+<div class="row"><a class="btn gold" href="#/auth">Start learning free</a><a class="btn ghost" href="#/auth">I have an account</a></div></div>
+<div class="card"><p class="mut">Today's first sentence</p><p class="say">How are you?</p><p class="te">మీరు ఎలా ఉన్నారు?</p>${ear('How are you?')}</div></section>
+<div class="grid"><div class="card"><h3>Placement test</h3><p>Vocabulary, grammar, sentences, listening and speaking — we find your starting level.</p></div>
+<div class="card"><h3>4 lessons a day</h3><p>Short lessons with Telugu explanations and English examples.</p></div>
+<div class="card"><h3>AI speaking teacher</h3><p>Talk about office, interviews, shopping. Get corrections in Telugu.</p></div>
+<div class="card"><h3>Daily test unlocks progress</h3><p>Pass 60% to unlock the next day. Revision tips for every mistake.</p></div></div>`};
+
+R.auth=()=>{let mobile='',name='',mode='signup';
+ const draw=(step)=>{if(step=='otp'){app.innerHTML=`<div class="card" style="max-width:420px;margin:30px auto"><h2>Enter OTP</h2><p class="mut">Sent to ${mobile}</p><div id="dev"></div><input id="otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP" autofocus><p><button class="btn" id="v">Verify and continue</button></p><p class="mut" id="err"></p></div>`;
+   $('#v').onclick=async()=>{try{const r=await api('/auth/verify-otp',{body:{mobile,otp:$('#otp').value}});localStorage.t=r.token;location.hash=r.placement_done?'#/dashboard':'#/placement';nav()}catch(e){$('#err').textContent=e.message}}}
+  else{app.innerHTML=`<div class="card" style="max-width:420px;margin:30px auto"><h2>${mode=='signup'?'Create your account':'Welcome back'}</h2>
+   ${mode=='signup'?'<label>Your name<input id="nm" autocomplete="name"></label><br><br>':''}<label>Mobile number<input id="mb" inputmode="numeric" maxlength="13" placeholder="10-digit number" autocomplete="tel"></label>
+   <p><button class="btn" id="go">Send OTP</button></p><p class="mut" id="err"></p><p><a href="#" id="sw">${mode=='signup'?'Already registered? Login':'New here? Sign up'}</a></p></div>`;
+   $('#sw').onclick=e=>{e.preventDefault();mode=mode=='signup'?'login':'signup';draw()};
+   $('#go').onclick=async()=>{try{mobile=$('#mb').value;const r=await api(mode=='signup'?'/auth/register':'/auth/login',{body:{name:mode=='signup'?$('#nm').value:'',mobile}});
+    draw('otp');if(r.dev_otp)$('#dev').innerHTML=`<p class="card">Test mode OTP: <b>${r.dev_otp}</b></p>`}catch(e){$('#err').textContent=e.message}}}};draw()};
+
+R.placement=async()=>{loading();try{const t=await api('/placement/start',{method:'POST'});const Q=t.questions,A={};let i=0;
+ const step=()=>{if(i>=Q.length)return speaking();const q=Q[i];
+  app.innerHTML=`<div class="card"><div class="bar"><i style="width:${i/Q.length*100}%"></i></div><p class="mut">Question ${i+1} of ${Q.length} · ${q.type}</p><h2>${esc(q.prompt)}</h2>${q.audio?ear(q.audio):''}<div id="o"></div></div>`;
+  if(q.type=='sentence'){let pick=[];const o=$('#o');const dr=()=>{o.innerHTML=`<p class="say" style="min-height:2em">${esc(pick.join(' '))}</p>`+q.options.map((w,k)=>`<button class="chip" data-k="${k}" ${pick.includes(w)?'disabled':''}>${esc(w)}</button>`).join('')+`<p><button class="btn ghost" id="cl">Clear</button> <button class="btn" id="nx">Next</button></p>`;
+    o.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{pick.push(q.options[c.dataset.k]);dr()});$('#cl').onclick=()=>{pick=[];dr()};$('#nx').onclick=()=>{A[q.id]=pick.join(' ');i++;step()}};dr()}
+  else $('#o').innerHTML=q.options.map(x=>`<button class="opt">${esc(x)}</button>`).join(''),document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{A[q.id]=b.textContent;i++;step()})};
+ const finish=async sc=>{loading();const r=await api('/placement/submit',{body:{test_id:t.test_id,answers:A,speaking_score:sc}});
+  app.innerHTML=`<div class="card" style="text-align:center"><p class="mut">Your starting level</p><div class="stat">${esc(r.level.name)} (${r.level.code})</div><p>You got ${r.correct} of ${r.total} correct. Score ${r.score}%.</p><p>You will start at <b>Day ${r.start_day}</b>.</p><a class="btn gold" href="#/dashboard">Go to my dashboard</a></div>`};
+ const speaking=()=>{app.innerHTML=`<div class="card"><h2>Speaking test</h2><p>Listen, then say this sentence:</p><p class="say">${esc(t.speaking_target)}</p>${ear(t.speaking_target)}<div id="m" style="margin:14px 0"></div><div id="res"></div><button class="btn ghost" id="sk">Skip speaking</button></div>`;
+  $('#sk').onclick=()=>finish(0);mic($('#m'),async(b,x)=>{try{const r=await evalSpeech(t.speaking_target,b,x);$('#res').innerHTML=wordsHtml(r)+'<button class="btn" id="fin">See my level</button>';$('#fin').onclick=()=>finish(r.score)}catch(e){toast(e.message)}})};
+ step()}catch(e){fail(e)}};
+
+R.dashboard=async()=>{loading();try{const d=await api('/dashboard');if(!d.placement_done){location.hash='#/placement';return}
+ const p=d.progress;app.innerHTML=`<h2>నమస్కారం, ${esc(d.name)} 👋</h2><div class="grid">
+ <div class="card"><p class="mut">Current level</p><div class="stat">${esc(d.level.name)}</div><span class="mut">${d.level.code}</span></div>
+ <div class="card"><p class="mut">Today: Day ${d.today.day}</p><div class="stat">${d.today_done}/4</div><div class="bar"><i style="width:${d.today_done*25}%"></i></div></div>
+ <div class="card"><p class="mut">Course completed</p><div class="stat">${p.completion_pct}%</div><div class="bar"><i style="width:${p.completion_pct}%"></i></div></div>
+ <div class="card"><p class="mut">Streak · XP</p><div class="stat">${p.streak} days</div><span class="mut">${p.xp} XP</span></div></div>
+ <div class="card"><h3>Today's four lessons — ${esc(d.today.title)} <span class="te">${esc(d.today.title_te)}</span></h3>
+ ${d.today.lessons.map(l=>`<p><a href="#/lesson/${l.id}">${l.done?'✅':'▶️'} ${esc(l.title)}</a> <span class="mut">${esc(l.title_te)}</span></p>`).join('')}
+ ${d.next_lesson?`<a class="btn gold" href="#/lesson/${d.next_lesson.id}">Next lesson</a>`:`<a class="btn gold" href="#/test">All done — take today's test</a>`}</div>
+ <div class="card"><h3>Test scores</h3>${p.scores.length?p.scores.slice(0,5).map(s=>`<p>${s.passed?'✅':'❌'} ${esc(s.title)} — <b>${s.score}%</b> <span class="mut">${s.date}</span></p>`).join(''):'<p class="mut">No tests yet. Finish your lessons and take the daily test.</p>'}</div>`;ctxDay=d.today.id}catch(e){fail(e)}};
+
+R.learn=async()=>{loading();try{const ds=await api('/courses/1/days');app.innerHTML=`<h2>30-day course</h2><div class="grid">${ds.map(d=>`<a class="card ${d.unlocked?'':'lock'}" style="text-decoration:none;color:inherit" href="${d.unlocked?'#/day/'+d.id:'#/learn'}"><p class="mut">Day ${d.day} ${d.passed?'✅ passed':d.unlocked?'':'🔒 locked'}</p><h3>${esc(d.title)}</h3><p class="te">${esc(d.title_te)}</p><div class="bar"><i style="width:${d.done/d.lessons*100}%"></i></div></a>`).join('')}</div><p class="mut">Pass each day's test (60%) to unlock the next day. More days can be added by the admin.</p>`}catch(e){fail(e)}};
+
+R.day=async id=>{loading();try{const d=await api('/days/'+id);ctxDay=d.id;app.innerHTML=`<h2>Day ${d.day}: ${esc(d.title)}</h2><p class="te">${esc(d.title_te)}</p>${d.lessons.map(l=>`<a class="card" style="display:block;text-decoration:none;color:inherit" href="#/lesson/${l.id}">${l.done?'✅':'▶️'} <b>${esc(l.title)}</b> <span class="mut">${esc(l.title_te)} · 3 min</span></a>`).join('')}<div class="row"><a class="btn" href="#/practice">Practice</a><a class="btn gold" href="#/test">Daily test</a></div>`}catch(e){fail(e)}};
+
+R.lesson=async id=>{loading();try{const l=await api('/lessons/'+id),c=l.content;ctxDay=l.day_id;let v='';
+ if(l.video_url)v=/youtu/.test(l.video_url)?`<iframe src="${esc(l.video_url)}" allowfullscreen></iframe>`:`<video src="${esc(l.video_url)}" controls></video>`;
+ let body='';
+ if(c.words)body=c.words.map(w=>`<p class="say">${esc(w[0])} <span class="te">= ${esc(w[1])}</span> ${ear(w[0])}</p>`).join('');
+ if(c.grammar)body=`<div class="card"><p class="say">${esc(c.grammar[0])}</p><p class="te">${esc(c.grammar[1])}</p>${ear(c.grammar[0])}</div>`+(c.sentences||[]).map(s=>`<p>${esc(s[0])} — <span class="te">${esc(s[1])}</span> ${ear(s[0])}</p>`).join('');
+ else if(c.sentences&&l.kind=='sentences')body=c.sentences.map(s=>`<p class="say">${esc(s[0])}</p><p class="te">${esc(s[1])}</p>${ear(s[0])}`).join('<hr>');
+ if(l.kind=='speak')body=`<p class="mut">Listen, then record yourself. Aim for 70+.</p>`+c.sentences.map((s,k)=>`<div class="card"><p class="say">${esc(s[0])}</p><p class="te">${esc(s[1])}</p>${ear(s[0])}<div id="m${k}" style="margin:10px 0"></div><div id="r${k}"></div></div>`).join('');
+ app.innerHTML=`<p><a href="#/day/${l.day_id}">← Day ${l.day}</a></p><h2>${esc(l.title)}</h2><p class="te">${esc(l.title_te)}</p><div class="card">${v||'<p class="mut">Video not added yet — read and listen below. (Admin can add the 3-minute video link.)</p>'}${body}</div><button class="btn gold" id="dn" ${l.done?'disabled':''}>${l.done?'Completed ✅':'Mark lesson complete'}</button>`;
+ if(l.kind=='speak')c.sentences.forEach((s,k)=>mic($('#m'+k),async(b,x)=>{try{$('#r'+k).innerHTML=wordsHtml(await evalSpeech(s[0],b,x))}catch(e){toast(e.message)}}));
+ $('#dn').onclick=async()=>{await api('/lessons/'+id+'/complete',{method:'POST'});toast('+10 XP · Lesson completed');location.hash='#/day/'+l.day_id}}catch(e){fail(e)}};
+
+function quiz(Q,onSubmit,instant,doneBtn){let i=0,A={};const box=document.createElement('div');
+ const step=()=>{if(i>=Q.length)return onSubmit(A);const q=Q[i];
+  box.innerHTML=`<div class="card"><div class="bar"><i style="width:${i/Q.length*100}%"></i></div><p class="mut">${i+1} / ${Q.length} · ${q.kind}</p><h3>${esc(q.prompt)}</h3>${q.kind=='listening'?ear(q.prompt):''}<div id="o"></div><div id="fb"></div></div>`;
+  const nextBtn=()=>{$('#fb').innerHTML+=`<p><button class="btn" id="nx">Next</button></p>`;$('#nx').onclick=()=>{i++;step()}};
+  const answer=async a=>{A[q.id]=a;if(!instant){i++;return step()}const r=await api('/practice/submit',{body:{question_id:q.id,answer:a}});
+   document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent==r.answer)b.classList.add('ok');else if(b.textContent==a)b.classList.add('no')});
+   $('#fb').innerHTML=`<p>${r.correct?'✅ Correct!':'❌ Answer: <b>'+esc(r.answer)+'</b>'}</p><p class="te">${esc(r.hint_te)}</p>`;nextBtn()};
+  if(q.kind=='sentence'){let pick=[];const o=$('#o');const dr=()=>{o.innerHTML=`<p class="say" style="min-height:2em">${esc(pick.join(' '))}</p>`+q.options.map((w,k)=>`<button class="chip" data-k="${k}">${esc(w)}</button>`).join('')+`<p><button class="btn ghost" id="cl">Clear</button> <button class="btn" id="ck">Check</button></p>`;
+    o.querySelectorAll('.chip').forEach(c=>{const w=q.options[c.dataset.k];if(pick.filter(p=>p==w).length>=q.options.filter(p=>p==w).length)c.disabled=true;c.onclick=()=>{pick.push(w);dr()}});$('#cl').onclick=()=>{pick=[];dr()};$('#ck').onclick=()=>answer(pick.join(' '))};dr()}
+  else $('#o').innerHTML=q.options.map(x=>`<button class="opt">${esc(x)}</button>`).join(''),document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b.textContent))};
+ step();return box}
+
+R.practice=async()=>{loading();try{if(!ctxDay){const d=await api('/dashboard');ctxDay=d.today.id}
+ const Q=await api('/practice/day/'+ctxDay);app.innerHTML='<h2>Practice</h2><p class="mut">Sentence making, translation and listening. Instant feedback.</p><div id="q"></div>';
+ $('#q').append(quiz(Q,()=>{$('#q').innerHTML='<div class="card"><h3>Practice finished 🎉</h3><p>Ready for the test?</p><a class="btn gold" href="#/test">Take daily test</a> <a class="btn ghost" href="#/practice">Practice again</a></div>'},true))}catch(e){fail(e)}};
+
+R.speak=async()=>{let sc='daily',hist=[];app.innerHTML=`<h2>Speak with your AI teacher</h2><div class="card"><label>Situation <select id="sc">${Object.entries(CFG.scenarios||{daily:'daily'}).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
+ ${CFG.llm?'':'<p class="mut">AI key not set — simple replies only. Add OPENAI_API_KEY in backend/.env for the full teacher.</p>'}
+ <div id="log" style="min-height:160px;margin:10px 0"><div class="msg ai">Hello! Let's talk. Say or type anything in English. <span class="te">ఇంగ్లీష్‌లో ఏదైనా చెప్పండి లేదా టైప్ చేయండి.</span></div></div>
+ <div class="row"><input id="tx" placeholder="Type in English…" style="flex:1"><button class="btn" id="se">Send</button></div><div id="m" style="margin-top:10px"></div></div>`;
+ const send=async msg=>{if(!msg.trim())return;const log=$('#log');log.insertAdjacentHTML('beforeend',`<div class="msg me">${esc(msg)}</div>`);$('#tx').value='';
+  try{const r=await api('/ai/chat',{body:{message:msg,scenario:$('#sc').value,history:hist}});hist.push({role:'user',content:msg},{role:'assistant',content:r.reply});
+   log.insertAdjacentHTML('beforeend',`<div class="msg ai">${esc(r.reply)} ${ear(r.reply)}<br><span class="te">${esc(r.telugu)}</span>${r.correction?`<br><b>✏️ ${esc(r.correction)}</b>`:''}</div>`);speak(r.reply)}catch(e){toast(e.message)}};
+ $('#se').onclick=()=>send($('#tx').value);$('#tx').onkeydown=e=>{if(e.key=='Enter')send($('#tx').value)};
+ mic($('#m'),async(b,x)=>{try{let t=x;if(CFG.stt){const r=await evalSpeech('hello',b,x);t=r.transcript}$('#m').querySelector('#ms').textContent='';if(t)send(t);else toast('Could not hear. Try again or type.')}catch(e){toast(e.message)}})};
+
+R.test=async()=>{loading();try{if(!ctxDay){const d=await api('/dashboard');ctxDay=d.today.id}
+ const t=await api('/assessments/day/'+ctxDay);let ans,sp=null;
+ const speakStep=()=>{app.innerHTML=`<div class="card"><h2>Speaking challenge</h2><p>Say this sentence:</p><p class="say">${esc(t.speaking_target)}</p>${ear(t.speaking_target)}<div id="m" style="margin:12px 0"></div><div id="r"></div><button class="btn gold" id="fin" hidden>Finish test</button> <button class="btn ghost" id="sk">Skip</button></div>`;
+  mic($('#m'),async(b,x)=>{try{const r=await evalSpeech(t.speaking_target,b,x);sp=r.score;$('#r').innerHTML=wordsHtml(r);$('#fin').hidden=false}catch(e){toast(e.message)}});
+  $('#fin').onclick=submit;$('#sk').onclick=submit};
+ const submit=async()=>{loading();try{const r=await api('/assessments/submit',{body:{assessment_id:t.assessment_id,answers:ans,speaking_score:sp}});
+  app.innerHTML=`<div class="card" style="text-align:center"><h2>${r.passed?'Passed! 🎉':'Not yet — try again'}</h2><div class="stat">${r.score}%</div><p>Pass mark ${t.pass_mark}%</p>${r.unlocked_day?`<p><b>Day ${r.unlocked_day} unlocked 🔓</b></p>`:''}</div>
+  ${r.corrections.length?`<div class="card"><h3>Corrections</h3>${r.corrections.map(c=>`<p>${esc(c.question)}<br>❌ ${esc(c.your_answer||'—')} → ✅ <b>${esc(c.correct)}</b><br><span class="te">${esc(c.hint_te)}</span></p>`).join('')}</div>`:''}
+  <div class="card"><h3>Revision suggestions</h3>${r.suggestions.map(s=>`<p>• ${esc(s)}</p>`).join('')}</div><a class="btn gold" href="#/dashboard">${r.passed?'Continue':'Back home'}</a>`}catch(e){fail(e)}};
+ app.innerHTML=`<h2>${esc(t.title)}</h2><p class="mut">${t.questions.length} questions, then a speaking challenge.</p><div id="q"></div>`;
+ $('#q').append(quiz(t.questions,a=>{ans=a;speakStep()},false))}catch(e){fail(e)}};
+
+R.profile=async()=>{loading();try{const [p,g]=await Promise.all([api('/users/profile'),api('/progress')]);const mx=Math.max(1,...g.weekly.map(w=>w.lessons));
+ app.innerHTML=`<h2>${esc(p.name)}</h2><p class="mut">+91 ${esc(p.mobile)} · joined ${p.joined}</p><div class="grid">
+ <div class="card"><p class="mut">Level</p><div class="stat">${esc(p.level.name)}</div></div><div class="card"><p class="mut">Course completion</p><div class="stat">${g.completion_pct}%</div><span class="mut">${g.lessons_done}/${g.lessons_total} lessons</span></div>
+ <div class="card"><p class="mut">Streak / XP</p><div class="stat">${p.streak}d · ${p.xp}</div></div></div>
+ <div class="card"><h3>This week</h3><div class="row" style="align-items:flex-end;height:110px">${g.weekly.map(w=>`<div style="flex:1;text-align:center"><div style="background:var(--gold);height:${w.lessons/mx*80}px;border-radius:6px 6px 0 0"></div><small class="mut">${w.date.slice(8)}</small></div>`).join('')}</div></div>
+ <div class="card"><h3>Learning history</h3>${g.scores.map(s=>`<p>${s.passed?'✅':'❌'} ${esc(s.title)} — ${s.score}% <span class="mut">${s.date}</span></p>`).join('')||'<p class="mut">No tests taken yet.</p>'}</div>
+ <div class="card"><h3>Your goal</h3><input id="goal" value="${esc(p.goal)}"><p><button class="btn" id="sv">Save goal</button> <a class="btn ghost" href="#/placement">Retake placement test</a>${p.is_admin?' <a class="btn ghost" href="#/admin">Admin</a>':''}</p></div>`;
+ $('#sv').onclick=async()=>{await api('/users/profile',{method:'PUT',body:{goal:$('#goal').value}});toast('Saved')}}catch(e){fail(e)}};
+
+R.admin=async()=>{loading();try{const [s,u]=await Promise.all([api('/admin/stats'),api('/admin/users')]);
+ app.innerHTML=`<h2>Admin</h2><div class="grid">${Object.entries(s).map(([k,v])=>`<div class="card"><p class="mut">${k.replace('_',' ')}</p><div class="stat">${v}</div></div>`).join('')}</div>
+ <div class="card"><h3>Add video to a lesson</h3><div class="row"><input id="lid" placeholder="Lesson ID" style="width:120px"><input id="vu" placeholder="Video URL (.mp4 or https://www.youtube.com/embed/…)" style="flex:1"><button class="btn" id="av">Save</button></div></div>
+ <div class="card"><h3>Users</h3>${u.map(x=>`<p>${esc(x.name)} · ${x.mobile} · Day ${x.day}</p>`).join('')}</div>
+ <p class="mut">Add whole new days with POST /api/admin/days (see /docs).</p>`;
+ $('#av').onclick=async()=>{try{await api('/admin/lessons/'+$('#lid').value,{method:'PUT',body:{video_url:$('#vu').value}});toast('Video saved')}catch(e){toast(e.message)}}}catch(e){fail(e)}};
+
+/* ---------- router ---------- */
+function nav(){const on=!!localStorage.t;$('#nav').hidden=!on;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==location.hash))}
+$('#out').onclick=e=>{e.preventDefault();localStorage.removeItem('t');location.hash='#/';nav();route()};
+function route(){speechSynthesis&&speechSynthesis.cancel();const [,p,a]=(location.hash||'#/').slice(1).split('/');nav();
+ const open=['','auth'];if(!localStorage.t&&!open.includes(p||'')){location.hash='#/auth';return}
+ if(!p)return R.landing();const f=R[p];f?f(a):R.landing()}
+addEventListener('hashchange',route);
+fetch('/api/config').then(r=>r.json()).then(c=>CFG=c).catch(()=>{}).finally(route);
+</script>
+</body>
+</html>
